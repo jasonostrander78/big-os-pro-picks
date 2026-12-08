@@ -1,13 +1,52 @@
-# Local API keys, Cloudflare Worker URLs, and Telegram bot credentials
-big_os_keys_and_workers.json
-*keys*.json
-*telegram*.json
-*.env
-.env*
+name: Deploy Big O's Pro Picks to GitHub Pages
 
-# OS & editor files
-.DS_Store
-Thumbs.db
-desktop.ini
-.vscode/
-.idea/
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'big_o_s_pro_picks_v1_1_2_production.html'
+      - '.github/workflows/deploy-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare static site artifact
+        run: |
+          mkdir -p _site
+          cp big_o_s_pro_picks_v1_1_2_production.html _site/index.html
+          cp big_o_s_pro_picks_v1_1_2_production.html _site/big_o_s_pro_picks_v1_1_2_production.html
+          touch _site/.nojekyll
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '_site'
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
