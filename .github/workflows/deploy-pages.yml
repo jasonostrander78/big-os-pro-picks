@@ -2,11 +2,7 @@ name: Deploy Big O's Pro Picks to GitHub Pages
 
 on:
   push:
-    branches:
-      - main
-    paths:
-      - 'big_o_s_pro_picks_v1_1_10_production.html'
-      - '.github/workflows/deploy-pages.yml'
+    branches: ["main"]
   workflow_dispatch:
 
 permissions:
@@ -16,7 +12,7 @@ permissions:
 
 concurrency:
   group: "pages"
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -25,20 +21,31 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Prepare static site artifact
+      - name: Stage static site and verify source file
         run: |
+          SRC="big_o_s_pro_picks_v1_1_2_production.html"
+          if [ ! -f "$SRC" ]; then
+            echo "Error: Missing $SRC in $(pwd)" >&2
+            ls -la
+            exit 1
+          fi
+          if [ ! -s "$SRC" ]; then
+            echo "Error: $SRC is 0 bytes in $(pwd)" >&2
+            exit 1
+          fi
+
           mkdir -p _site
-          cp big_o_s_pro_picks_v1_1_10_production.html _site/index.html
-          cp big_o_s_pro_picks_v1_1_10_production.html _site/big_o_s_pro_picks_v1_1_10_production.html
+          cp "$SRC" _site/index.html
+          cp "$SRC" _site/big_o_s_pro_picks_v1_1_2_production.html
           touch _site/.nojekyll
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload artifact
+      - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: '_site'
+          path: "_site"
 
   deploy:
     environment:
