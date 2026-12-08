@@ -1,0 +1,13 @@
+# Local API keys, Cloudflare Worker URLs, and Telegram bot credentials
+big_os_keys_and_workers.json
+*keys*.json
+*telegram*.json
+*.env
+.env*
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
