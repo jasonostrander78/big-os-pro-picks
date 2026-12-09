@@ -1,4 +1,4 @@
-name: Deploy Big O's Pro Picks to GitHub Pages
+﻿name: Deploy Big O's Pro Picks to GitHub Pages
 
 on:
   push:
@@ -22,21 +22,16 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Verify production HTML build on case-sensitive runner
-        shell: bash
-        run: |
-          set -euo pipefail
-          test -s "big_o_s_pro_picks_v1_1_2_production.html"
-          wc -c "big_o_s_pro_picks_v1_1_2_production.html"
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
 
-      - name: Stage static site artifact
-        shell: bash
+      - name: Install dependencies and build
         run: |
-          set -euo pipefail
-          rm -rf dist
-          mkdir -p dist
-          cp "big_o_s_pro_picks_v1_1_2_production.html" "dist/big_o_s_pro_picks_v1_1_2_production.html"
-          cp "big_o_s_pro_picks_v1_1_2_production.html" "dist/index.html"
+          npm ci
+          npm run build
           touch dist/.nojekyll
 
       - name: Setup Pages
